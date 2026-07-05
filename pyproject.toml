@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "influencer-discovery-platform"
+version = "0.1.0"
+description = "Production-grade platform for discovering and maintaining Indian Instagram creator profiles."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.setuptools]
+packages = [
+  "api",
+  "config",
+  "database",
+  "models",
+  "schemas",
+  "services",
+  "workers",
+  "scraper",
+  "utils",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "ASYNC", "S"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+warn_unused_ignores = true
+warn_return_any = true
+disallow_untyped_defs = true
+exclude = ["alembic/"]
