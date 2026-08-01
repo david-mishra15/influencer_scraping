@@ -1,0 +1,123 @@
+{
+  "_comment": [
+    "Topic taxonomy for V2 topic classification (Features 6, 7, 11).",
+    "",
+    "Each entry maps a topic id to a human label and the terms that evidence",
+    "it. Terms are matched case-insensitively on whole-word boundaries against",
+    "the creator's recent video titles/descriptions and channel metadata, so",
+    "classification reflects what the creator ACTUALLY publishes rather than",
+    "the keyword that happened to surface them.",
+    "",
+    "'weight' scales a topic's raw score (use it to damp broad topics like",
+    "'motivation' that would otherwise dominate). 'strong_terms' count for",
+    "more than ordinary terms because they are unambiguous.",
+    "",
+    "Add, remove or retune topics here -- no code change is required."
+  ],
+  "topics": {
+    "upsc": {
+      "label": "UPSC",
+      "weight": 1.0,
+      "strong_terms": ["upsc", "ias", "civil services", "prelims", "mains", "ips", "cse"],
+      "terms": [
+        "optional subject",
+        "answer writing",
+        "polity",
+        "ncert",
+        "pib",
+        "mock interview",
+        "topper",
+        "lbsnaa",
+        "essay paper"
+      ]
+    },
+    "ssc_banking": {
+      "label": "SSC & Banking Exams",
+      "weight": 1.0,
+      "strong_terms": ["ssc", "ssc cgl", "ssc chsl", "ibps", "rrb", "bank po", "sbi po"],
+      "terms": ["clerk", "quantitative aptitude", "reasoning", "numerical ability", "sarkari naukri"]
+    },
+    "neet": {
+      "label": "NEET & Medical Entrance",
+      "weight": 1.0,
+      "strong_terms": ["neet", "aiims", "mbbs", "medical entrance"],
+      "terms": ["biology", "botany", "zoology", "human physiology", "ncert biology"]
+    },
+    "jee": {
+      "label": "JEE & Engineering Entrance",
+      "weight": 1.0,
+      "strong_terms": ["jee", "jee mains", "jee advanced", "iit", "bitsat"],
+      "terms": ["physics", "organic chemistry", "inorganic chemistry", "calculus", "rotational motion"]
+    },
+    "mba": {
+      "label": "MBA & Management Education",
+      "weight": 1.0,
+      "strong_terms": ["mba", "cat exam", "xat", "gmat", "online mba", "executive mba"],
+      "terms": ["b school", "business school", "placement", "iim", "distance mba", "management degree"]
+    },
+    "career_guidance": {
+      "label": "Career Guidance",
+      "weight": 0.9,
+      "strong_terms": ["career guidance", "career counselling", "career counseling", "which career"],
+      "terms": [
+        "career",
+        "job",
+        "resume",
+        "interview tips",
+        "salary",
+        "internship",
+        "placement",
+        "career options",
+        "after 12th"
+      ]
+    },
+    "motivation": {
+      "label": "Motivation",
+      "weight": 0.7,
+      "strong_terms": ["motivational video", "motivation for students"],
+      "terms": ["motivation", "inspire", "inspiring", "mindset", "discipline", "success story", "never give up"]
+    },
+    "current_affairs": {
+      "label": "Current Affairs",
+      "weight": 0.9,
+      "strong_terms": ["current affairs", "daily news analysis", "editorial analysis"],
+      "terms": ["news analysis", "monthly current affairs", "the hindu", "indian express", "budget analysis"]
+    },
+    "coding": {
+      "label": "Programming & Software",
+      "weight": 1.0,
+      "strong_terms": ["programming", "coding", "python tutorial", "javascript", "data structures", "leetcode"],
+      "terms": ["developer", "software engineer", "algorithm", "web development", "react", "sql", "dsa"]
+    },
+    "data_science": {
+      "label": "Data Science & AI",
+      "weight": 1.0,
+      "strong_terms": ["data science", "machine learning", "artificial intelligence", "deep learning"],
+      "terms": ["data analyst", "pandas", "neural network", "nlp", "power bi", "statistics"]
+    },
+    "finance": {
+      "label": "Finance & Investing",
+      "weight": 1.0,
+      "strong_terms": ["stock market", "mutual fund", "personal finance", "investing"],
+      "terms": ["sip", "trading", "nifty", "sensex", "tax saving", "insurance", "budget planning"]
+    },
+    "school_education": {
+      "label": "School Education",
+      "weight": 0.9,
+      "strong_terms": ["class 10", "class 12", "cbse", "icse", "board exam"],
+      "terms": ["ncert solutions", "sample paper", "syllabus", "chapter", "revision"]
+    },
+    "english_learning": {
+      "label": "English Learning",
+      "weight": 0.9,
+      "strong_terms": ["spoken english", "english speaking", "learn english"],
+      "terms": ["grammar", "vocabulary", "ielts", "toefl", "pronunciation", "fluency"]
+    },
+    "study_skills": {
+      "label": "Study Skills",
+      "weight": 0.8,
+      "strong_terms": ["study techniques", "how to study", "time table", "study plan"],
+      "terms": ["note making", "revision strategy", "focus", "concentration", "productivity", "exam strategy"]
+    }
+  }
+}

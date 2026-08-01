@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 from config.settings import Settings
-from scraper.profile_parser import ParsedProfile
 
 
 @dataclass(frozen=True)
@@ -11,43 +10,21 @@ class ValidationResult:
 
 
 class CreatorValidator:
-    """Applies MVP acceptance rules for Indian micro-influencer discovery."""
+    """Applies MVP acceptance rules for Indian YouTube creator discovery."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._india_terms = {
-            "india",
-            "indian",
-            "mumbai",
-            "delhi",
-            "bangalore",
-            "bengaluru",
-            "hyderabad",
-            "chennai",
-            "pune",
-            "kolkata",
-            "ahmedabad",
-            "jaipur",
-            "kerala",
-            "maharashtra",
-            "karnataka",
-        }
 
-    def validate(self, profile: ParsedProfile) -> ValidationResult:
-        if profile.followers is None:
-            return ValidationResult(False, "missing follower count")
-        if profile.followers < self._settings.creator_min_followers:
-            return ValidationResult(False, "below follower threshold")
-        if profile.followers > self._settings.creator_max_followers:
-            return ValidationResult(False, "above follower threshold")
-        if not self._looks_indian(profile):
-            return ValidationResult(False, "profile does not match Indian creator heuristics")
+    def validate(self, channel: dict) -> ValidationResult:
+        subscriber_count = channel.get("subscriber_count")
+        if subscriber_count is None:
+            return ValidationResult(False, "missing subscriber count")
+        if subscriber_count < self._settings.creator_min_subscribers:
+            return ValidationResult(False, "below subscriber threshold")
+        if subscriber_count > self._settings.creator_max_subscribers:
+            return ValidationResult(False, "above subscriber threshold")
+
+        country = channel.get("country")
+        if country and country != "India":
+            return ValidationResult(False, "channel does not match Indian creator filters")
         return ValidationResult(True)
-
-    def _looks_indian(self, profile: ParsedProfile) -> bool:
-        haystack = " ".join(
-            value.lower()
-            for value in [profile.bio, profile.website, profile.profile_url, profile.username]
-            if value
-        )
-        return any(term in haystack for term in self._india_terms)

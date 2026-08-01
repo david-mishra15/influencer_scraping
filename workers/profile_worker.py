@@ -2,10 +2,7 @@ import asyncio
 
 from config.settings import get_settings
 from database.session import AsyncSessionFactory
-from scraper.client import InstagramProfileClient
-from scraper.profile_parser import InstagramProfileParser
 from services.profile_processor import ProfileProcessor
-from services.validation import CreatorValidator
 from utils.logging import configure_logging, get_logger
 
 settings = get_settings()
@@ -18,15 +15,12 @@ async def run_once() -> bool:
         processor = ProfileProcessor(
             session=session,
             settings=settings,
-            client=InstagramProfileClient(settings),
-            parser=InstagramProfileParser(),
-            validator=CreatorValidator(settings),
         )
         return await processor.process_next()
 
 
 async def run_forever(poll_interval_seconds: int = 10) -> None:
-    logger.info("Profile worker started")
+    logger.info("YouTube creator worker started")
     while True:
         processed = await run_once()
         if not processed:

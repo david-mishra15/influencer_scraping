@@ -4,6 +4,8 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI
 
 from api.routes import router
+from api.youtube_routes import router as youtube_router
+from api.discovery_jobs_routes import router as discovery_jobs_router
 from config.settings import get_settings
 from utils.logging import configure_logging, get_logger
 
@@ -33,3 +35,5 @@ async def health_check() -> dict[str, str]:
 
 
 app.include_router(router, prefix=settings.api_v1_prefix)
+app.include_router(youtube_router, prefix=settings.api_v1_prefix)
+app.include_router(discovery_jobs_router, prefix=settings.api_v1_prefix)

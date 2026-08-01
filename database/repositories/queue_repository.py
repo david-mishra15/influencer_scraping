@@ -12,13 +12,13 @@ class QueueRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def enqueue(self, profile_url: str, source_query: str | None, max_attempts: int) -> bool:
-        existing = await self.get_by_url(profile_url)
+    async def enqueue(self, channel_id: str, keyword: str | None, max_attempts: int) -> bool:
+        existing = await self.get_by_channel_id(channel_id)
         if existing:
             return False
         item = DiscoveryQueueItem(
-            profile_url=profile_url,
-            source_query=source_query,
+            channel_id=channel_id,
+            keyword=keyword,
             max_attempts=max_attempts,
             status=QueueStatus.PENDING,
         )
@@ -26,9 +26,9 @@ class QueueRepository:
         await self._session.flush()
         return True
 
-    async def get_by_url(self, profile_url: str) -> DiscoveryQueueItem | None:
+    async def get_by_channel_id(self, channel_id: str) -> DiscoveryQueueItem | None:
         result = await self._session.execute(
-            select(DiscoveryQueueItem).where(DiscoveryQueueItem.profile_url == profile_url)
+            select(DiscoveryQueueItem).where(DiscoveryQueueItem.channel_id == channel_id)
         )
         return result.scalar_one_or_none()
 

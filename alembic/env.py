@@ -1,11 +1,17 @@
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from alembic import context
 from config.settings import get_settings
 from database.base import Base
-from models import Creator, DiscoveryQueueItem
+from models import (
+    Creator,
+    DiscoveryQueueItem,
+    DiscoveryQuotaUsage,
+    DiscoverySearchJob,
+    OutreachLog,
+)
 
 config = context.config
 

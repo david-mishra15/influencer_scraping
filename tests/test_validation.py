@@ -1,40 +1,28 @@
-from datetime import UTC, datetime
-
 from config.settings import Settings
-from scraper.profile_parser import ParsedProfile
-from services.validation import CreatorValidator
+from services.youtube_discovery import YouTubeDiscoveryService
 
 
-def _profile(followers: int | None, bio: str = "Mumbai food creator") -> ParsedProfile:
-    return ParsedProfile(
-        username="creator",
-        profile_url="https://www.instagram.com/creator/",
-        followers=followers,
-        following=100,
-        posts=40,
-        bio=bio,
-        profile_image_url=None,
-        website=None,
-        verified=False,
-        business_account=False,
-        last_scraped=datetime.now(UTC),
+def test_youtube_discovery_accepts_channels_without_country_when_subscriber_range_matches() -> None:
+    result = YouTubeDiscoveryService(Settings())._format_channel(
+        {
+            "id": "UC123",
+            "snippet": {"title": "Tech Creator"},
+            "statistics": {"subscriberCount": "12000"},
+        },
+        "tech",
     )
 
-
-def test_validator_accepts_indian_micro_influencer() -> None:
-    result = CreatorValidator(Settings()).validate(_profile(12_000))
-
-    assert result.accepted is True
+    assert result is not None
 
 
-def test_validator_rejects_outside_follower_range() -> None:
-    validator = CreatorValidator(Settings())
+def test_youtube_discovery_rejects_non_indian_country_when_available() -> None:
+    result = YouTubeDiscoveryService(Settings())._format_channel(
+        {
+            "id": "UC123",
+            "snippet": {"title": "Paris Creator", "country": "FR"},
+            "statistics": {"subscriberCount": "12000"},
+        },
+        "tech",
+    )
 
-    assert validator.validate(_profile(4_999)).accepted is False
-    assert validator.validate(_profile(40_001)).accepted is False
-
-
-def test_validator_rejects_non_indian_profiles() -> None:
-    result = CreatorValidator(Settings()).validate(_profile(10_000, bio="Paris fashion creator"))
-
-    assert result.accepted is False
+    assert result is None

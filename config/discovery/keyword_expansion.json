@@ -1,0 +1,81 @@
+{
+  "_comment": [
+    "Semantic keyword expansion (V2 Feature 2). One seed keyword becomes many",
+    "related YouTube search queries, which is what makes video-first discovery",
+    "reach creators a single keyword never surfaces.",
+    "",
+    "'templates' apply to every seed keyword: '{keyword}' is substituted with",
+    "the seed. 'overrides' add extra queries for a specific seed (matched",
+    "case-insensitively on the trimmed seed). The seed itself is always the",
+    "first query. The final list is de-duplicated and capped by",
+    "KEYWORD_EXPANSION_MAX_QUERIES."
+  ],
+  "templates": [
+    "{keyword} preparation",
+    "{keyword} classes",
+    "{keyword} course",
+    "{keyword} mentor",
+    "{keyword} strategy",
+    "{keyword} tips",
+    "{keyword} guidance",
+    "{keyword} Hindi",
+    "{keyword} for beginners",
+    "best {keyword} channel",
+    "{keyword} full syllabus",
+    "how to prepare for {keyword}"
+  ],
+  "overrides": {
+    "upsc": [
+      "UPSC preparation",
+      "UPSC Hindi",
+      "UPSC mentor",
+      "UPSC classes",
+      "UPSC strategy",
+      "UPSC current affairs",
+      "UPSC topper",
+      "UPSC optional subject",
+      "UPSC prelims",
+      "UPSC mains",
+      "UPSC answer writing",
+      "UPSC interview"
+    ],
+    "online mba": [
+      "online MBA",
+      "online MBA India",
+      "online MBA review",
+      "distance MBA",
+      "executive MBA online",
+      "online MBA vs regular MBA",
+      "online MBA placement",
+      "best online MBA colleges"
+    ],
+    "ssc": [
+      "SSC CGL",
+      "SSC CHSL",
+      "SSC GD",
+      "SSC preparation",
+      "SSC maths",
+      "SSC reasoning",
+      "SSC english",
+      "SSC current affairs"
+    ],
+    "neet": [
+      "NEET preparation",
+      "NEET biology",
+      "NEET physics",
+      "NEET chemistry",
+      "NEET topper strategy",
+      "NEET Hindi",
+      "NEET mock test"
+    ],
+    "jee": [
+      "JEE preparation",
+      "JEE Advanced",
+      "JEE Mains",
+      "JEE physics",
+      "JEE maths",
+      "JEE chemistry",
+      "JEE topper strategy"
+    ]
+  }
+}

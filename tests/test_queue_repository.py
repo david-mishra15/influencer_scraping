@@ -7,7 +7,7 @@ from models.discovery_queue import DiscoveryQueueItem, QueueStatus
 
 def _queue_item(attempts: int = 1, max_attempts: int = 3) -> DiscoveryQueueItem:
     return DiscoveryQueueItem(
-        profile_url="https://www.instagram.com/creator/",
+        channel_id="UC123",
         status=QueueStatus.PROCESSING,
         attempts=attempts,
         max_attempts=max_attempts,

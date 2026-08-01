@@ -1,58 +1,41 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from itertools import product
-from urllib.parse import parse_qs, urlparse
-
-import requests
-from bs4 import BeautifulSoup
 
 from config.settings import Settings
-from scraper.url_utils import normalize_instagram_profile_url
 from services.discovery_config import DiscoveryConfigLoader
+from services.youtube_discovery import YouTubeDiscoveryService
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 
+@dataclass(frozen=True)
+class GeneratedQuery:
+    """A single generated discovery query, tagged with the category/location
+    dimensions that produced it so it can be persisted as a resumable job."""
+
+    query: str
+    category: str
+    city: str | None = None
+    state: str | None = None
+
+
 class SearchProvider(ABC):
-    """Search provider contract so Google can be replaced without changing services."""
+    """Search provider contract for resolving discovery keywords to channel IDs."""
 
     @abstractmethod
     def search(self, query: str, limit: int) -> list[str]:
         raise NotImplementedError
 
 
-class GoogleSearchProvider(SearchProvider):
+class YouTubeSearchProvider(SearchProvider):
     def __init__(self, settings: Settings) -> None:
-        self._settings = settings
+        self._service = YouTubeDiscoveryService(settings)
 
     def search(self, query: str, limit: int) -> list[str]:
-        logger.info("Running Google discovery query", query=query, limit=limit)
-        response = requests.get(
-            self._settings.google_search_url,
-            params={"q": query, "num": min(limit, self._settings.google_search_max_results), "hl": "en"},
-            timeout=self._settings.google_search_timeout_seconds,
-            headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (compatible; InfluencerDiscoveryPlatform/0.1; "
-                    "+https://example.local)"
-                )
-            },
-        )
-        response.raise_for_status()
-        return self._extract_result_urls(response.text)
-
-    def _extract_result_urls(self, html: str) -> list[str]:
-        soup = BeautifulSoup(html, "html.parser")
-        urls: list[str] = []
-        for anchor in soup.find_all("a", href=True):
-            href = str(anchor["href"])
-            if href.startswith("/url?"):
-                query_params = parse_qs(urlparse(href).query)
-                href = query_params.get("q", [""])[0]
-            normalized = normalize_instagram_profile_url(href)
-            if normalized and normalized not in urls:
-                urls.append(normalized)
-        return urls
+        logger.info("Running YouTube discovery query", query=query, limit=limit)
+        return self._service.search_channels(query)[:limit]
 
 
 class DiscoveryQueryGenerator:
@@ -60,15 +43,32 @@ class DiscoveryQueryGenerator:
         self._loader = loader
 
     def generate(self) -> list[str]:
-        category_queries = [
-            f'site:instagram.com "{category}" {city}'
+        """Plain query strings. Kept for backward compatibility with the
+        existing dry-run/execute ``/search`` endpoint."""
+        return [item.query for item in self.generate_jobs()]
+
+    def generate_jobs(self) -> list[GeneratedQuery]:
+        """Structured queries (category + city/state), deduplicated by query
+        text while preserving first-seen order -- used by the automated,
+        persistent discovery job runner so each job keeps its category/city/
+        state dimensions instead of just a flat search string."""
+        city_queries = [
+            GeneratedQuery(query=f"{category} {city}", category=category, city=city)
             for category, city in product(self._loader.categories(), self._loader.cities())
         ]
         state_queries = [
-            f'site:instagram.com "{category}" {state}'
+            GeneratedQuery(query=f"{category} {state}", category=category, state=state)
             for category, state in product(self._loader.categories(), self._loader.states())
         ]
-        return list(dict.fromkeys([*category_queries, *state_queries]))
+
+        seen: set[str] = set()
+        deduped: list[GeneratedQuery] = []
+        for item in (*city_queries, *state_queries):
+            if item.query in seen:
+                continue
+            seen.add(item.query)
+            deduped.append(item)
+        return deduped
 
 
 class DiscoveryService:
@@ -80,10 +80,10 @@ class DiscoveryService:
         queries = self._generator.generate()
         return queries[:limit] if limit is not None else queries
 
-    def discover_urls(self, query_limit: int, results_per_query: int) -> dict[str, list[str]]:
+    def discover_channel_ids(self, query_limit: int, results_per_query: int) -> dict[str, list[str]]:
         discovered: dict[str, list[str]] = {}
         for query in self.generate_queries(query_limit):
-            urls = self._provider.search(query, results_per_query)
-            discovered[query] = urls
-            logger.info("Discovery query completed", query=query, urls_found=len(urls))
+            channel_ids = self._provider.search(query, results_per_query)
+            discovered[query] = channel_ids
+            logger.info("Discovery query completed", query=query, channels_found=len(channel_ids))
         return discovered

@@ -25,7 +25,7 @@ def upgrade() -> None:
         "skipped",
         name="queue_status",
     )
-    queue_status.create(op.get_bind(), checkfirst=True)
+    
 
     op.create_table(
         "creators",

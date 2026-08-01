@@ -17,11 +17,11 @@ class QueueStatus(StrEnum):
 
 class DiscoveryQueueItem(Base, TimestampMixin, ReprMixin):
     __tablename__ = "discovery_queue"
-    __repr_attrs__ = ("id", "profile_url", "status")
+    __repr_attrs__ = ("id", "channel_id", "status")
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    profile_url: Mapped[str] = mapped_column(String(500), nullable=False, unique=True)
-    source_query: Mapped[str | None] = mapped_column(String(500))
+    channel_id: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    keyword: Mapped[str | None] = mapped_column(String(500))
     status: Mapped[QueueStatus] = mapped_column(
         Enum(
             QueueStatus,

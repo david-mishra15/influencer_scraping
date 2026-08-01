@@ -6,7 +6,6 @@ from config.settings import Settings
 from database.repositories.creator_repository import CreatorRepository
 from database.repositories.queue_repository import QueueRepository
 from models.discovery_queue import DiscoveryQueueItem
-from scraper.url_utils import normalize_instagram_profile_url
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -19,35 +18,35 @@ class QueueService:
         self._repository = QueueRepository(session)
         self._creator_repository = CreatorRepository(session)
 
-    async def enqueue(self, profile_url: str, source_query: str | None = None) -> bool:
-        normalized = normalize_instagram_profile_url(profile_url)
-        if normalized is None:
-            logger.info("Rejected non-profile URL during enqueue", profile_url=profile_url)
+    async def enqueue(self, channel_id: str, keyword: str | None = None) -> bool:
+        normalized = channel_id.strip()
+        if not normalized:
+            logger.info("Rejected empty channel ID during enqueue")
             return False
         if await self._recently_processed(normalized):
-            logger.info("Skipped recently processed profile", profile_url=normalized)
+            logger.info("Skipped recently processed channel", channel_id=normalized)
             return False
         inserted = await self._repository.enqueue(
             normalized,
-            source_query,
+            keyword,
             self._settings.scrape_max_retries,
         )
         await self._session.commit()
-        logger.info("Queue enqueue completed", profile_url=normalized, inserted=inserted)
+        logger.info("Queue enqueue completed", channel_id=normalized, inserted=inserted)
         return inserted
 
-    async def enqueue_many(self, urls_by_query: dict[str, list[str]]) -> int:
+    async def enqueue_many(self, channel_ids_by_keyword: dict[str, list[str]]) -> int:
         count = 0
-        for query, urls in urls_by_query.items():
-            for url in urls:
-                normalized = normalize_instagram_profile_url(url)
-                if normalized is None:
+        for keyword, channel_ids in channel_ids_by_keyword.items():
+            for channel_id in channel_ids:
+                normalized = channel_id.strip()
+                if not normalized:
                     continue
                 if await self._recently_processed(normalized):
                     continue
                 inserted = await self._repository.enqueue(
                     normalized,
-                    query,
+                    keyword,
                     self._settings.scrape_max_retries,
                 )
                 count += int(inserted)
@@ -72,9 +71,8 @@ class QueueService:
         await self._repository.retry(item, error, self._settings.scrape_retry_backoff_seconds)
         await self._session.commit()
 
-    async def _recently_processed(self, profile_url: str) -> bool:
-        username = profile_url.rstrip("/").split("/")[-1]
-        creator = await self._creator_repository.get_by_username(username)
+    async def _recently_processed(self, channel_id: str) -> bool:
+        creator = await self._creator_repository.get_by_channel_id(channel_id)
         if creator is None or creator.last_scraped is None:
             return False
         last_scraped = creator.last_scraped
